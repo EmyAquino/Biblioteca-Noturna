@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pixel_cat, capa, estrelas with context %}
+{% block titulo %}Livros - Biblioteca Noturna{% endblock %}
+
+{% block conteudo %}
+<section class="abertura">
+  <h1>O que vamos ler hoje?</h1>
+  <p>Encontre livros cadastrados por outros leitores, leia os comentários e conte o que você achou.</p>
+</section>
+
+<div class="busca-wrap">
+  <span class="gato-sentado">{{ pixel_cat(7) }}</span>
+  <form class="busca" method="get" action="{{ url_for('livros.index') }}" role="search">
+    <div class="campo busca-texto">
+      <label for="q">Título ou autor</label>
+      <input class="entrada" id="q" name="q" type="search" value="{{ q }}" maxlength="100">
+    </div>
+    <div class="campo">
+      <label for="genero">Gênero</label>
+      <select class="entrada" id="genero" name="genero">
+        <option value="">Todos</option>
+        {% for g in generos %}
+          <option value="{{ g }}"{% if g == genero %} selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="botao botao-primario" type="submit">Buscar</button>
+  </form>
+</div>
+
+{% if paginacao.items %}
+  <p class="contagem">
+    {{ paginacao.total }} {{ "livro encontrado" if paginacao.total == 1 else "livros encontrados" }}
+  </p>
+
+  <ul class="grade">
+    {% for livro in paginacao.items %}
+      <li class="livro">
+        <a class="livro-link" href="{{ url_for('livros.detalhe', livro_id=livro.id) }}">
+          {{ capa(livro) }}
+          <h2 class="livro-titulo">{{ livro.titulo }}</h2>
+        </a>
+        <p class="livro-autor">{{ livro.autor }}</p>
+        <p class="livro-meta">{{ livro.genero }}{% if livro.ano %}, {{ livro.ano }}{% endif %}</p>
+        {{ estrelas(livro) }}
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if paginacao.pages > 1 %}
+    <nav class="paginacao" aria-label="Páginas">
+      {% if paginacao.has_prev %}
+        <a class="botao" href="{{ url_for('livros.index', pagina=paginacao.prev_num, q=q or None, genero=genero or None) }}">Anterior</a>
+      {% endif %}
+      <span>Página {{ paginacao.page }} de {{ paginacao.pages }}</span>
+      {% if paginacao.has_next %}
+        <a class="botao" href="{{ url_for('livros.index', pagina=paginacao.next_num, q=q or None, genero=genero or None) }}">Próxima</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <section class="vazio">
+    {{ pixel_cat(8) }}
+    <h2>Nenhum livro por aqui</h2>
+    <p>{% if q or genero %}Nada bate com essa busca. Tente outro termo ou limpe os filtros.{% else %}A estante está vazia. Cadastre o primeiro livro.{% endif %}</p>
+    {% if current_user.is_authenticated %}
+      <a class="botao botao-primario" href="{{ url_for('livros.novo') }}">Cadastrar livro</a>
+    {% else %}
+      <a class="botao botao-primario" href="{{ url_for('auth.login') }}">Entrar para cadastrar</a>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

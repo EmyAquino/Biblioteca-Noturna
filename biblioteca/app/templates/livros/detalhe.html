@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import capa, estrelas, campo, post_button with context %}
+{% block titulo %}{{ livro.titulo }} - Biblioteca Noturna{% endblock %}
+
+{% block conteudo %}
+<article class="detalhe">
+  <div class="detalhe-capa">{{ capa(livro) }}</div>
+
+  <div class="detalhe-info">
+    <h1>{{ livro.titulo }}</h1>
+    <p class="detalhe-autor">{{ livro.autor }}</p>
+    <p class="livro-meta">{{ livro.genero }}{% if livro.ano %}, {{ livro.ano }}{% endif %}</p>
+    {{ estrelas(livro) }}
+
+    {% if livro.sinopse %}
+      <p class="sinopse">{{ livro.sinopse }}</p>
+    {% endif %}
+
+    <p class="creditos">Cadastrado por {{ livro.dono.nome }} em {{ livro.criado_em | data_br }}</p>
+
+    {% if livro.pode_editar(current_user) %}
+      <div class="acoes">
+        <a class="botao" href="{{ url_for('livros.editar', livro_id=livro.id) }}">Editar livro</a>
+        {{ post_button(url_for('livros.excluir', livro_id=livro.id), "Excluir livro", "Excluir este livro e todos os comentários dele?", "botao-perigo") }}
+      </div>
+    {% endif %}
+  </div>
+</article>
+
+<section class="comentarios" id="comentarios" aria-labelledby="titulo-comentarios">
+  <h2 id="titulo-comentarios">Comentários ({{ livro.comentarios | length }})</h2>
+
+  {% if current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('livros.detalhe', livro_id=livro.id) }}#comentarios" class="formulario formulario-comentario" novalidate>
+      {{ form.hidden_tag() }}
+      {{ campo(form.texto) }}
+      {{ campo(form.nota) }}
+      <button class="botao botao-primario" type="submit">Publicar comentário</button>
+    </form>
+  {% else %}
+    <p class="convite">
+      <a href="{{ url_for('auth.login', next=request.path) }}">Entre</a> ou
+      <a href="{{ url_for('auth.registro') }}">crie uma conta</a> para comentar.
+    </p>
+  {% endif %}
+
+  {% if livro.comentarios %}
+    <ul class="lista-comentarios">
+      {% for c in livro.comentarios %}
+        <li class="comentario">
+          <div class="comentario-topo">
+            <strong>{{ c.autor.nome }}</strong>
+            <span class="comentario-data">{{ c.criado_em | data_br }}</span>
+            <span class="comentario-nota">Nota {{ c.nota }} de 5</span>
+          </div>
+          <p class="comentario-texto">{{ c.texto }}</p>
+          {% if c.pode_editar(current_user) or c.pode_excluir(current_user) %}
+            <div class="acoes">
+              {% if c.pode_editar(current_user) %}
+                <a class="botao" href="{{ url_for('comentarios.editar', comentario_id=c.id) }}">Editar</a>
+              {% endif %}
+              {% if c.pode_excluir(current_user) %}
+                {{ post_button(url_for('comentarios.excluir', comentario_id=c.id), "Excluir", "Excluir este comentário?", "botao-perigo") }}
+              {% endif %}
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="convite">Ainda não há comentários. Seja a primeira pessoa a comentar.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo with context %}
+{% block titulo %}{{ titulo_pagina }} - Biblioteca Noturna{% endblock %}
+
+{% block conteudo %}
+<section class="painel painel-largo">
+  <h1>{{ titulo_pagina }}</h1>
+  <form method="post" class="formulario" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.titulo) }}
+    {{ campo(form.autor) }}
+    <div class="linha-dupla">
+      {{ campo(form.genero) }}
+      {{ campo(form.ano) }}
+    </div>
+    {{ campo(form.sinopse) }}
+    {{ campo(form.capa_url, "Sem link, a capa aparece como um bloco colorido com o título.") }}
+    <div class="acoes">
+      <button class="botao botao-primario" type="submit">{{ acao }}</button>
+      <a class="botao" href="{% if livro %}{{ url_for('livros.detalhe', livro_id=livro.id) }}{% else %}{{ url_for('livros.index') }}{% endif %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

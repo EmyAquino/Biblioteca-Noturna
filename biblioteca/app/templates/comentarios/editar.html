@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo with context %}
+{% block titulo %}Editar comentário - Biblioteca Noturna{% endblock %}
+
+{% block conteudo %}
+<section class="painel painel-largo">
+  <h1>Editar comentário</h1>
+  <p class="creditos">Livro: {{ comentario.livro.titulo }}</p>
+  <form method="post" class="formulario" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.texto) }}
+    {{ campo(form.nota) }}
+    <div class="acoes">
+      <button class="botao botao-primario" type="submit">Salvar alterações</button>
+      <a class="botao" href="{{ url_for('livros.detalhe', livro_id=comentario.livro_id) }}#comentarios">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

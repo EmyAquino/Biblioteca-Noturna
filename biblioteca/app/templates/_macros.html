@@ -1,0 +1,63 @@
+{# Gatinho em pixel art: cada letra do desenho vira um quadradinho do SVG. #}
+{% macro pixel_cat(px=6) %}
+{%- set linhas = [
+  "..#........#..",
+  "..##......##..",
+  "..##########..",
+  "..##########..",
+  "..#ee####ee#..",
+  "..#ee####ee#..",
+  "..####nn####..",
+  "..##########..",
+  "...########...",
+  "..##########..",
+  "..##########.#",
+  "..##########.#",
+  "..############",
+  "..###....###.."
+] -%}
+{%- set classes = {"#": "corpo", "e": "olho", "n": "nariz"} -%}
+<svg class="pixel-cat" width="{{ 14 * px }}" height="{{ 14 * px }}" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+{%- for linha in linhas %}{% set y = loop.index0 %}{% for c in linha %}{% if c != "." %}<rect x="{{ loop.index0 }}" y="{{ y }}" width="1" height="1" class="{{ classes[c] }}"/>{% endif %}{% endfor %}{% endfor -%}
+</svg>
+{% endmacro %}
+
+{% macro campo(field, dica=None) %}
+{%- set attrs = {"class": "entrada", "aria-invalid": "true" if field.errors else "false", "aria-describedby": field.id ~ "-msg"} -%}
+<div class="campo{% if field.errors %} tem-erro{% endif %}">
+  {{ field.label }}
+  {{ field(**attrs) }}
+  <div id="{{ field.id }}-msg" class="campo-msg">
+    {%- if dica and not field.errors %}<span class="dica">{{ dica }}</span>{% endif -%}
+    {%- for e in field.errors %}<span class="erro">{{ e }}</span>{% endfor -%}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro post_button(url, rotulo, confirmar=None, classe="") %}
+<form method="post" action="{{ url }}" class="form-linha"{% if confirmar %} data-confirmar="{{ confirmar }}"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="botao {{ classe }}">{{ rotulo }}</button>
+</form>
+{% endmacro %}
+
+{% macro capa(livro) %}
+{% if livro.capa_url %}
+<img class="capa" src="{{ livro.capa_url }}" alt="Capa do livro {{ livro.titulo }}" loading="lazy">
+{% else %}
+<div class="capa capa-texto cor-{{ livro.id % 6 }}" aria-hidden="true"><span>{{ livro.titulo }}</span></div>
+{% endif %}
+{% endmacro %}
+
+{% macro estrelas(livro) %}
+{%- set media = livro.media_nota -%}
+{% if media is none %}
+<span class="nota nota-vazia">Sem comentários</span>
+{% else %}
+{%- set cheias = media | round | int -%}
+<span class="nota" role="img" aria-label="Nota média {{ media | nota_br }} de 5, {{ livro.comentarios | length }} comentário(s)">
+  <span class="nota-estrelas" aria-hidden="true">{{ "★" * cheias }}{{ "☆" * (5 - cheias) }}</span>
+  <span class="nota-num" aria-hidden="true">{{ media | nota_br }} ({{ livro.comentarios | length }})</span>
+</span>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pixel_cat with context %}
+{% block titulo %}{{ titulo }} - Biblioteca Noturna{% endblock %}
+
+{% block conteudo %}
+<section class="vazio">
+  {{ pixel_cat(8) }}
+  <h1>{{ titulo }}</h1>
+  <p>{{ mensagem }}</p>
+  <a class="botao botao-primario" href="{{ url_for('livros.index') }}">Voltar para os livros</a>
+</section>
+{% endblock %}

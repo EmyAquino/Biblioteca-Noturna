@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_button with context %}
+{% block titulo %}Usuários - Biblioteca Noturna{% endblock %}
+
+{% block conteudo %}
+<section>
+  <h1>Usuários</h1>
+  <div class="tabela-rolagem">
+    <table class="tabela">
+      <caption class="sr">Contas cadastradas</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">Papel</th>
+          <th scope="col">Livros</th>
+          <th scope="col">Comentários</th>
+          <th scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+          <tr>
+            <th scope="row">{{ u.nome }}</th>
+            <td>{{ u.email }}</td>
+            <td>{{ u.papel }}</td>
+            <td>{{ u.livros | length }}</td>
+            <td>{{ u.comentarios | length }}</td>
+            <td>
+              {% if u.id != current_user.id %}
+                <div class="acoes">
+                  {{ post_button(url_for('admin.alterar_papel', user_id=u.id), "Tornar leitor" if u.is_admin else "Tornar admin") }}
+                  {{ post_button(url_for('admin.excluir_usuario', user_id=u.id), "Excluir", "Excluir a conta de " ~ u.nome ~ " e tudo que ela cadastrou?", "botao-perigo") }}
+                </div>
+              {% else %}
+                <span class="creditos">Sua conta</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

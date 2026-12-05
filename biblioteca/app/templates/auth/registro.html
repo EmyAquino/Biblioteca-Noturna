@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pixel_cat, campo with context %}
+{% block titulo %}Criar conta - Biblioteca Noturna{% endblock %}
+
+{% block conteudo %}
+<section class="painel">
+  <div class="painel-gato">{{ pixel_cat(6) }}</div>
+  <h1>Criar conta</h1>
+  <form method="post" class="formulario" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.nome) }}
+    {{ campo(form.email) }}
+    {{ campo(form.senha, "De 8 a 64 caracteres.") }}
+    {{ campo(form.confirmar) }}
+    <button class="botao botao-primario" type="submit">Criar conta</button>
+  </form>
+  <p class="troca">Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+</section>
+{% endblock %}
